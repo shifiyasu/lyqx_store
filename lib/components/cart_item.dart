@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lyqx_store/components/texts/body_text.dart';
+import 'package:lyqx_store/enums/font_family_type.dart';
+
+class CartItem extends StatelessWidget {
+  final String id; // unique id for Dismissible
+  final String imagePath;
+  final String title;
+  final double price;
+  final int quantity;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onDismissed;
+
+  const CartItem({
+    super.key,
+    required this.id,
+    required this.imagePath,
+    required this.title,
+    required this.price,
+    this.quantity = 1,
+    this.onIncrement,
+    this.onDecrement,
+    this.onDismissed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Dismissible(
+      key: Key(id),
+      direction: DismissDirection.endToStart, // swipe left to dismiss
+      onDismissed: (_) {
+        if (onDismissed != null) {
+          onDismissed!();
+        }
+      },
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        color: Color(0xFFCC474E),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(imagePath, height: 70, width: 70, fit: BoxFit.cover),
+            const SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BodyText(
+                  text: title,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontFamilyType: FontFamilyType.urbanist,
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFD9D9D9)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onTap: onDecrement,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: SvgPicture.asset(
+                            'assets/icons/minus_circle.svg',
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        color: const Color(0xFFD9D9D9),
+                        height: 36,
+                      ),
+                      const SizedBox(width: 12),
+                      BodyText(text: '$quantity'),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 1,
+                        color: const Color(0xFFD9D9D9),
+                        height: 36,
+                      ),
+                      GestureDetector(
+                        onTap: onIncrement,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: SvgPicture.asset(
+                            'assets/icons/plus_circle.svg',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            BodyText(
+              text: '\$${price.toStringAsFixed(2)}',
+              fontFamilyType: FontFamilyType.urbanist,
+              fontWeight: FontWeight.w600,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
