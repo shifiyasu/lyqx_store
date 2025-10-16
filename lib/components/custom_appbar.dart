@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lyqx_store/components/texts/title_text.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
+import 'package:lyqx_store/logic/auth/auth_cubit.dart';
+import 'package:lyqx_store/logic/cart/cart_cubit.dart';
+import 'package:lyqx_store/screens/login_screen.dart';
+import 'package:lyqx_store/services/di/injection.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -46,7 +51,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           actions ??
           [
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                getIt<AuthCubit>().logout();
+                getIt<CartCubit>().clearCart();
+                context.go(LoginScreen.routeName);
+              },
               child: Padding(
                 padding: const EdgeInsets.only(right: 24.0),
                 child: Column(

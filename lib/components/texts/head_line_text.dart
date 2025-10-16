@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
 
 class HeadLineText extends StatelessWidget {
   final String text;
@@ -36,7 +36,7 @@ class HeadLineText extends StatelessWidget {
       style: theme?.copyWith(
         color: fontColor ?? Colors.black,
         fontSize: fontSize ?? 36,
-        fontWeight: fontWeight ?? FontWeight.w600,
+        fontWeight: fontWeight ?? FontWeight.bold,
         fontFamily: fontFamilyType.fontName,
         height: height ?? 1.25,
         decoration: textDecoration ?? TextDecoration.none,

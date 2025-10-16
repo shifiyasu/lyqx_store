@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lyqx_store/components/texts/body_text.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
 
-class CartItem extends StatelessWidget {
+class CartItemCard extends StatelessWidget {
   final String id; // unique id for Dismissible
   final String imagePath;
   final String title;
@@ -13,7 +13,7 @@ class CartItem extends StatelessWidget {
   final VoidCallback? onDecrement;
   final VoidCallback? onDismissed;
 
-  const CartItem({
+  const CartItemCard({
     super.key,
     required this.id,
     required this.imagePath,

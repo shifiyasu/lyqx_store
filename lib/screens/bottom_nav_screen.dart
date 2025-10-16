@@ -17,6 +17,12 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
   final List<Widget> _screens = [HomeScreen(), WishlistScreen(), CartScreen()];
 
   @override
+  void initState() {
+    super.initState();
+    // context.read<ProductsCubit>().fetchProducts();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),

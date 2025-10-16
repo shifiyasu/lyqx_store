@@ -1,43 +1,76 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lyqx_store/components/custom_button.dart';
 import 'package:lyqx_store/components/texts/body_text.dart';
 import 'package:lyqx_store/components/texts/title_text.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
+import 'package:lyqx_store/logic/cart/cart_cubit.dart';
+import 'package:lyqx_store/logic/wishlist/wishlist_cubit.dart';
+import 'package:lyqx_store/logic/wishlist/wishlist_state.dart';
+import 'package:lyqx_store/data/models/product.dart';
+import 'package:lyqx_store/services/di/injection.dart';
 
 class ProductScreen extends StatelessWidget {
-  const ProductScreen({super.key});
+  final Product product;
+
+  static const routeName = '/product-screen';
+
+  const ProductScreen({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF8F7FA),
+      backgroundColor: const Color(0xFFF8F7FA),
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.arrow_back)),
-          Spacer(),
-          IconButton(
-            onPressed: () {},
-            icon: SvgPicture.asset(
-              'assets/icons/heart_outline.svg',
-              height: 16,
-              width: 16,
-            ),
+          BlocBuilder<WishlistCubit, WishlistState>(
+            builder: (context, state) {
+              final isFavorite =
+                  state is WishlistUpdated && state.items.contains(product);
+              return IconButton(
+                onPressed: () {
+                  if (isFavorite) {
+                    getIt<WishlistCubit>().removeProduct(product);
+                    return;
+                  }
+                  getIt<WishlistCubit>().addProduct(product);
+                },
+                icon: SvgPicture.asset(
+                  isFavorite
+                      ? 'assets/icons/heart_filled.svg'
+                      : 'assets/icons/heart_outline.svg',
+                  height: 16,
+                  width: 16,
+                ),
+              );
+            },
           ),
         ],
       ),
       body: Column(
         children: [
-          Spacer(),
-          Center(child: Image.asset('assets/images/xbox.png')),
-          Spacer(),
-          _buildItemDescription(
-            title: 'Xbox One Elite Series 2 \nController',
-            subtitle: 'Gaming Category',
-            rating: 4.5,
-            reviewCount: 12,
+          const Spacer(),
+          Center(
+            child: Image.network(
+              product.image,
+              height: 200,
+              fit: BoxFit.contain,
+            ),
           ),
-          _buildCartOption(),
+          const Spacer(),
+          _buildItemDescription(
+            title: product.title,
+            subtitle: product.category,
+            rating: product.rating.rate,
+            reviewCount: product.rating.count,
+          ),
+          _buildCartOption(product.price),
         ],
       ),
     );
@@ -60,13 +93,13 @@ class ProductScreen extends StatelessWidget {
             text: title,
             fontFamilyType: FontFamilyType.urbanist,
             fontWeight: FontWeight.w600,
-            fontColor: Colors.black.withValues(alpha: 0.75),
+            fontColor: Colors.black.withValues(alpha: .75),
           ),
           const SizedBox(height: 8),
           BodyText(
             text: subtitle,
             fontWeight: FontWeight.w600,
-            fontColor: Colors.black.withValues(alpha: 0.5),
+            fontColor: Colors.black.withValues(alpha: .5),
           ),
           const SizedBox(height: 8),
           Row(
@@ -83,7 +116,7 @@ class ProductScreen extends StatelessWidget {
               BodyText(
                 text: '$reviewCount Reviews',
                 fontWeight: FontWeight.w600,
-                fontColor: Color(0xFFA6A6AA),
+                fontColor: const Color(0xFFA6A6AA),
                 fontFamilyType: FontFamilyType.urbanist,
               ),
             ],
@@ -93,17 +126,17 @@ class ProductScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCartOption() {
+  Widget _buildCartOption(double price) {
     return Container(
-      color: Color(0xFFFFE8B2),
-      padding: EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 48),
+      color: const Color(0xFFFFE8B2),
+      padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 48),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BodyText(
+              const BodyText(
                 text: 'Price',
                 fontSize: 12,
                 fontFamilyType: FontFamilyType.inter,
@@ -112,17 +145,22 @@ class ProductScreen extends StatelessWidget {
                 fontColor: Color(0xFF616161),
               ),
               TitleText(
-                text: '\$79.99',
+                text: '\$${price.toStringAsFixed(2)}',
                 fontFamilyType: FontFamilyType.lora,
                 fontSize: 20,
-                fontColor: Color(0xFF3A3A3A),
+                fontColor: const Color(0xFF3A3A3A),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
             ],
           ),
-          SizedBox(width: 24),
+          const SizedBox(width: 24),
           Flexible(
-            child: CustomButton(label: 'Add to Cart', onPressed: () {}),
+            child: CustomButton(
+              label: 'Add to Cart',
+              onPressed: () {
+                getIt<CartCubit>().addProduct(product);
+              },
+            ),
           ),
         ],
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
 
 class TitleText extends StatelessWidget {
   final String text;

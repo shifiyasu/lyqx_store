@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lyqx_store/components/custom_button.dart';
 import 'package:lyqx_store/components/texts/body_text.dart';
-import 'package:lyqx_store/enums/font_family_type.dart';
+import 'package:lyqx_store/data/enums/font_family_type.dart';
+import 'package:lyqx_store/data/models/product.dart';
 
 class WishlistItemCard extends StatelessWidget {
-  final String assetName;
-  final String title;
-  final double price;
+  final Product product;
   final bool isFavorite;
   final VoidCallback onTapFavorite;
   final VoidCallback onAddToCart;
@@ -15,9 +14,7 @@ class WishlistItemCard extends StatelessWidget {
 
   const WishlistItemCard({
     super.key,
-    required this.assetName,
-    required this.title,
-    required this.price,
+    required this.product,
     required this.onAddToCart,
     required this.onTapFavorite,
     this.isFavorite = false,
@@ -29,7 +26,9 @@ class WishlistItemCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: (backgroundColor ?? const Color(0xFF1F2223)).withOpacity(0.05),
+        color: (backgroundColor ?? const Color(0xFF1F2223)).withValues(
+          alpha: 0.05,
+        ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -37,8 +36,8 @@ class WishlistItemCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 21),
-            child: Image.asset(
-              'assets/images/$assetName.png',
+            child: Image.network(
+              product.image, // Use network image
               height: 70,
               width: 70,
               fit: BoxFit.cover,
@@ -58,18 +57,18 @@ class WishlistItemCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             BodyText(
-                              text: title,
+                              text: product.title,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               fontFamilyType: FontFamilyType.urbanist,
                             ),
                             const SizedBox(height: 4),
                             BodyText(
-                              text: "\$$price",
+                              text: "\$${product.price.toStringAsFixed(2)}",
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               fontFamilyType: FontFamilyType.urbanist,
-                              fontColor: Colors.black.withOpacity(0.5),
+                              fontColor: Colors.black.withValues(alpha: 0.5),
                             ),
                           ],
                         ),
